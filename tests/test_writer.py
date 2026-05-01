@@ -97,3 +97,25 @@ def test_writer_crosses_midnight():
         assert os.path.exists(os.path.join(tmp, "2026-05-02", "viewers_2026-05-02.csv"))
     finally:
         shutil.rmtree(tmp)
+
+
+def test_writer_no_duplicate_header_on_restart():
+    """Simulate process restart: file exists but _headers_written is empty."""
+    tmp = tempfile.mkdtemp()
+    try:
+        w1 = Writer(tmp)
+        w1._today = date(2026, 5, 1)
+        w1.write_viewer_snapshot("2026-05-01T12:00:00Z", "user1", "1", "s1", 100, "Game")
+
+        w2 = Writer(tmp)
+        w2._today = date(2026, 5, 1)
+        w2.write_viewer_snapshot("2026-05-01T12:02:00Z", "user2", "2", "s2", 200, "Game")
+
+        filepath = os.path.join(tmp, "2026-05-01", "viewers_2026-05-01.csv")
+        with open(filepath) as f:
+            lines = f.readlines()
+        header_count = sum(1 for line in lines if "timestamp" in line)
+        assert header_count == 1, "Should not have duplicate header, got %d" % header_count
+        assert len(lines) == 3
+    finally:
+        shutil.rmtree(tmp)

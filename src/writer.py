@@ -26,8 +26,11 @@ class Writer:
             self._headers_written.clear()
 
     def _write_row(self, filename: str, fieldnames: list, row: dict):
+        self._check_date_rollover()
         filepath = os.path.join(self._get_dir(), filename)
-        write_header = not self._headers_written.get(filename, False) or not os.path.exists(filepath)
+        if filename not in self._headers_written:
+            self._headers_written[filename] = os.path.exists(filepath)
+        write_header = not self._headers_written[filename]
         with open(filepath, "a", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=fieldnames)
             if write_header:

@@ -11,7 +11,7 @@ from src.writer import Writer
 
 
 class Orchestrator:
-    def __init__(self, config, api=None):
+    def __init__(self, config, api):
         self._config = config
         self._api = api
         self._writer = Writer()
@@ -74,5 +74,3 @@ class Orchestrator:
 
     async def shutdown(self):
         self._running = False
-        if self._api is not None:
-            await self._api.close()

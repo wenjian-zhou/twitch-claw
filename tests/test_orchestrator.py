@@ -15,7 +15,8 @@ async def test_orchestrator_tick_calls_all_modules():
     cfg.chat.max_connections = 50
     cfg.chat.stats_window_seconds = 120
 
-    orchestrator = Orchestrator(cfg)
+    mock_api = MagicMock()
+    orchestrator = Orchestrator(cfg, mock_api)
 
     from src.discovery import StreamInfo
     orchestrator._discovery.active_streamers["1"] = StreamInfo(
@@ -47,7 +48,8 @@ async def test_orchestrator_writes_stream_summaries_on_end():
     cfg.chat.max_connections = 50
     cfg.chat.stats_window_seconds = 120
 
-    orchestrator = Orchestrator(cfg)
+    mock_api = MagicMock()
+    orchestrator = Orchestrator(cfg, mock_api)
     orchestrator._writer.write_stream_summary = MagicMock()
 
     from src.discovery import StreamInfo

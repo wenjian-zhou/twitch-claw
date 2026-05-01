@@ -1,9 +1,12 @@
 import asyncio
+import logging
 import re
 import random
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, Optional
+
+logger = logging.getLogger(__name__)
 
 TWITCH_IRC_HOST = "irc.chat.twitch.tv"
 TWITCH_IRC_PORT = 6667
@@ -95,4 +98,4 @@ class ChatCollector:
                         emote_count=sum(stats.emotes.values()),
                     )
             except Exception:
-                pass
+                logger.warning("Chat collect failed for %s", info.user_login, exc_info=True)

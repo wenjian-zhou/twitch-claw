@@ -1,4 +1,7 @@
+import logging
 from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
 
 
 class CollaborationDetector:
@@ -37,4 +40,4 @@ class CollaborationDetector:
                     participant_ids=participant_ids,
                 )
             except Exception:
-                pass
+                logger.warning("Collaboration check failed for %s", info.user_login, exc_info=True)
