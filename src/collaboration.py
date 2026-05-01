@@ -21,12 +21,19 @@ class CollaborationDetector:
                 self._seen_sessions.add(sid)
 
                 participant_ids = session.get("broadcaster_ids", [])
+                participant_names = []
+                for pid in participant_ids:
+                    if pid in active_streamers:
+                        participant_names.append(active_streamers[pid].user_name)
+                    else:
+                        participant_names.append(pid)
+
                 self._writer.write_collaboration(
                     session_id=sid,
                     timestamp=now,
                     host_user_name=info.user_name,
                     host_user_id=uid,
-                    participant_names=participant_ids,
+                    participant_names=participant_names,
                     participant_ids=participant_ids,
                 )
             except Exception:
