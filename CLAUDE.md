@@ -28,7 +28,6 @@
 # 运行方式
 
 ```bash
-cd /Users/wenjianzhou/Code/twitch-crawl
 python3 main.py
 ```
 
@@ -75,7 +74,7 @@ Twitch IRC 使用端口 6667（TCP）或 6697（SSL）。**部分网络环境（
 3. **VPS 部署**：在境外 VPS 上运行，不受端口封锁影响
 4. **VPN**：通过 VPN 连接后运行
 
-IR código 已实现 SSL 优先的端口回退（先尝试 6697，再 6667），连接失败时不会崩溃。
+代码已实现 SSL 优先的端口回退（先尝试 6697，再 6667），连接失败时不会崩溃。
 
 # 验证结果（2026-05-01）
 
