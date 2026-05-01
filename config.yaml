@@ -1,6 +1,6 @@
 twitch:
-  client_id: "your_client_id"
-  client_secret: "your_client_secret"
+  client_id: "8n10verx2t4vggyq9sbesvptnvihg0"
+  client_secret: "onnc1yu850z2zrhu4hjykzye1b8d2d"
 
 target_categories:
   - id: "509658"
