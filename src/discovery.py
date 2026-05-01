@@ -21,6 +21,7 @@ class Discovery:
 
     async def run(self):
         current_ids: set[str] = set()
+        new_ids: set[str] = set()
 
         for cat_id in self._category_ids:
             cursor = None
@@ -38,13 +39,11 @@ class Discovery:
                             game_name=s["game_name"],
                             started_at=s["started_at"],
                         )
+                        new_ids.add(uid)
                 if cursor is None:
                     break
 
-        added = []
-        for uid, info in self.active_streamers.items():
-            if uid in current_ids and len(info.viewer_snapshots) == 0:
-                added.append(info)
+        added = [self.active_streamers[uid] for uid in new_ids]
 
         removed = []
         ended_ids = [uid for uid in self.active_streamers if uid not in current_ids]

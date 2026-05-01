@@ -75,3 +75,29 @@ async def test_discovery_paginates():
     added, _ = await discovery.run()
     assert len(added) == 5
     assert mock_api.get_streams.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_discovery_second_run_no_duplicate_added():
+    mock_api = AsyncMock()
+
+    streams_page1 = [
+        {"id": "s1", "user_id": "1", "user_name": "user1", "user_login": "user1",
+         "game_id": "509658", "game_name": "JC", "title": "t",
+         "viewer_count": 100, "started_at": "2026-05-01T10:00:00Z",
+         "language": "en", "thumbnail_url": "", "tags": [], "is_mature": False},
+    ]
+
+    mock_api.get_streams = AsyncMock(return_value=(streams_page1, None))
+
+    discovery = Discovery(mock_api, ["509658"])
+
+    # First run
+    added1, removed1 = await discovery.run()
+    assert len(added1) == 1
+    assert len(removed1) == 0
+
+    # Second run -- same streamers, no new ones
+    added2, removed2 = await discovery.run()
+    assert len(added2) == 0, "Second run should not re-report existing streams as added"
+    assert len(removed2) == 0
