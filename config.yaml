@@ -1,0 +1,19 @@
+twitch:
+  client_id: "your_client_id"
+  client_secret: "your_client_secret"
+
+target_categories:
+  - id: "509658"
+    name: "Just Chatting"
+  - id: "21779"
+    name: "League of Legends"
+
+intervals:
+  discovery_seconds: 300
+  poller_seconds: 120
+  collaboration_seconds: 600
+
+chat:
+  viewer_threshold: 200
+  max_connections: 50
+  stats_window_seconds: 120
