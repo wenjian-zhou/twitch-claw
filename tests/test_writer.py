@@ -73,7 +73,7 @@ def test_writer_collaboration():
     tmp = tempfile.mkdtemp()
     try:
         w = Writer(tmp)
-        w.write_collaboration("sess1", "2026-05-01T12:00:00Z", "host", "1", "user1,user2", "2,3")
+        w.write_collaboration("sess1", "2026-05-01T12:00:00Z", "host", "1", ["user1", "user2"], ["2", "3"])
         filepath = os.path.join(tmp, "2026-05-01", "collaborations_2026-05-01.csv")
         with open(filepath) as f:
             rows = list(csv.DictReader(f))

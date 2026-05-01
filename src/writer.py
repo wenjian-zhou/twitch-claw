@@ -26,7 +26,6 @@ class Writer:
             self._headers_written.clear()
 
     def _write_row(self, filename: str, fieldnames: list, row: dict):
-        self._check_date_rollover()
         filepath = os.path.join(self._get_dir(), filename)
         write_header = not self._headers_written.get(filename, False) or not os.path.exists(filepath)
         with open(filepath, "a", newline="", encoding="utf-8") as f:
@@ -39,6 +38,7 @@ class Writer:
 
     def write_viewer_snapshot(self, timestamp: str, user_name: str, user_id: str,
                                stream_id: str, viewer_count: int, game_name: str):
+        self._check_date_rollover()
         fname = "viewers_%s.csv" % self.today
         fields = ["timestamp", "user_name", "user_id", "stream_id", "viewer_count", "game_name"]
         self._write_row(fname, fields, {
@@ -55,6 +55,7 @@ class Writer:
                               peak_viewers: int, avg_viewers: int,
                               total_chat_messages: int, unique_chatters: int,
                               collaboration_session_id: str):
+        self._check_date_rollover()
         fname = "streams_%s.csv" % self.today
         fields = ["stream_id", "user_name", "user_id", "game_name", "started_at",
                    "ended_at", "peak_viewers", "avg_viewers", "total_chat_messages",
@@ -75,6 +76,7 @@ class Writer:
 
     def write_chat_stats(self, timestamp: str, user_name: str, user_id: str,
                           message_count: int, unique_chatters: int, emote_count: int):
+        self._check_date_rollover()
         fname = "chat_stats_%s.csv" % self.today
         fields = ["timestamp", "user_name", "user_id", "message_count", "unique_chatters", "emote_count"]
         self._write_row(fname, fields, {
@@ -88,7 +90,8 @@ class Writer:
 
     def write_collaboration(self, session_id: str, timestamp: str,
                              host_user_name: str, host_user_id: str,
-                             participant_names: str, participant_ids: str):
+                             participant_names: list[str], participant_ids: list[str]):
+        self._check_date_rollover()
         fname = "collaborations_%s.csv" % self.today
         fields = ["session_id", "timestamp", "host_user_name", "host_user_id",
                    "participant_names", "participant_ids"]
@@ -97,6 +100,6 @@ class Writer:
             "timestamp": timestamp,
             "host_user_name": host_user_name,
             "host_user_id": host_user_id,
-            "participant_names": participant_names,
-            "participant_ids": participant_ids,
+            "participant_names": ",".join(participant_names),
+            "participant_ids": ",".join(participant_ids),
         })
