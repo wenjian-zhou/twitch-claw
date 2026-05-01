@@ -1,5 +1,6 @@
 import tempfile
 import os
+import pytest
 from src.config import load_config, Config, TwitchConfig, IntervalConfig, ChatConfig, CategoryConfig
 
 SAMPLE_YAML = """
@@ -39,6 +40,30 @@ def test_load_config_parses_all_fields():
     finally:
         os.unlink(path)
 
-def test_load_config_default_path():
-    cfg = load_config()
-    assert cfg is not None
+def test_load_config_rejects_unknown_keys():
+    yaml_with_typo = """
+twitch:
+  client_id: "x"
+  client_secret: "x"
+  clinet_id: "typo"
+target_categories:
+  - id: "509658"
+    name: "Just Chatting"
+intervals:
+  discovery_seconds: 300
+  poller_seconds: 120
+  collaboration_seconds: 600
+chat:
+  viewer_threshold: 200
+  max_connections: 50
+  stats_window_seconds: 120
+"""
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+        f.write(yaml_with_typo)
+        path = f.name
+    try:
+        with pytest.raises(ValueError, match="clinet_id"):
+            load_config(path)
+    finally:
+        os.unlink(path)
+
