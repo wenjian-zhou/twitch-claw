@@ -23,6 +23,7 @@ class Orchestrator:
             self._writer,
             viewer_threshold=config.chat.viewer_threshold,
             max_connections=config.chat.max_connections,
+            enabled=config.chat.enabled,
         )
         self._collaboration = CollaborationDetector(api, self._writer)
 

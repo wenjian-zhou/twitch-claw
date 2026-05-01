@@ -35,7 +35,7 @@ async def test_full_flow_one_tick():
         twitch=TwitchConfig(client_id="x", client_secret="x"),
         target_categories=[CategoryConfig(id="509658", name="Just Chatting")],
         intervals=IntervalConfig(discovery_seconds=1, poller_seconds=1, collaboration_seconds=10),
-        chat=ChatConfig(viewer_threshold=200, max_connections=50, stats_window_seconds=120),
+        chat=ChatConfig(enabled=True, viewer_threshold=200, max_connections=50, stats_window_seconds=120),
     )
 
     tmp = tempfile.mkdtemp()

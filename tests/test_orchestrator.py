@@ -11,6 +11,7 @@ async def test_orchestrator_tick_calls_all_modules():
     cfg.intervals.discovery_seconds = 1
     cfg.intervals.poller_seconds = 1
     cfg.intervals.collaboration_seconds = 10
+    cfg.chat.enabled = True
     cfg.chat.viewer_threshold = 200
     cfg.chat.max_connections = 50
     cfg.chat.stats_window_seconds = 120
@@ -44,6 +45,7 @@ async def test_orchestrator_writes_stream_summaries_on_end():
     cfg.intervals.discovery_seconds = 1
     cfg.intervals.poller_seconds = 1
     cfg.intervals.collaboration_seconds = 10
+    cfg.chat.enabled = True
     cfg.chat.viewer_threshold = 200
     cfg.chat.max_connections = 50
     cfg.chat.stats_window_seconds = 120

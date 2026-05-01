@@ -2,6 +2,7 @@ import asyncio
 import logging
 import re
 import random
+import ssl
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, Optional
@@ -9,7 +10,7 @@ from typing import Dict, Optional
 logger = logging.getLogger(__name__)
 
 TWITCH_IRC_HOST = "irc.chat.twitch.tv"
-TWITCH_IRC_PORT = 6667
+TWITCH_IRC_PORTS = [6697, 6667]  # SSL first, then plain TCP
 
 
 @dataclass
@@ -20,10 +21,11 @@ class ChatStats:
 
 
 class ChatCollector:
-    def __init__(self, writer, viewer_threshold: int = 200, max_connections: int = 50):
+    def __init__(self, writer, viewer_threshold: int = 200, max_connections: int = 50, enabled: bool = True):
         self._writer = writer
         self._viewer_threshold = viewer_threshold
         self._max_connections = max_connections
+        self._enabled = enabled
 
     def _should_collect(self, info):
         if not info.viewer_snapshots:
@@ -31,7 +33,30 @@ class ChatCollector:
         return info.viewer_snapshots[-1] >= self._viewer_threshold
 
     async def _collect_for_channel(self, channel: str, timeout: Optional[float] = None) -> ChatStats:
-        reader, writer = await asyncio.open_connection(TWITCH_IRC_HOST, TWITCH_IRC_PORT)
+        reader, writer = None, None
+        last_error = None
+
+        for port in TWITCH_IRC_PORTS:
+            try:
+                if port == 6697:
+                    ssl_context = ssl.create_default_context()
+                    reader, writer = await asyncio.wait_for(
+                        asyncio.open_connection(TWITCH_IRC_HOST, port, ssl=ssl_context),
+                        timeout=10,
+                    )
+                else:
+                    reader, writer = await asyncio.wait_for(
+                        asyncio.open_connection(TWITCH_IRC_HOST, port),
+                        timeout=10,
+                    )
+                break
+            except Exception as e:
+                last_error = e
+                logger.debug("IRC port %d failed: %s", port, e)
+
+        if reader is None:
+            raise ConnectionError("All IRC ports unreachable") from last_error
+
         nick = "justinfan%d" % random.randint(10000, 99999)
         writer.write(("NICK %s\r\n" % nick).encode())
         writer.write(("JOIN #%s\r\n" % channel.lower()).encode())
@@ -78,6 +103,8 @@ class ChatCollector:
         return stats
 
     async def collect(self, active_streamers):
+        if not self._enabled:
+            return
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         candidates = sorted(
             [(uid, info) for uid, info in active_streamers.items() if self._should_collect(info)],

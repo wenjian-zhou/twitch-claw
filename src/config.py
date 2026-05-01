@@ -25,6 +25,7 @@ class IntervalConfig:
 
 @dataclass
 class ChatConfig:
+    enabled: bool
     viewer_threshold: int
     max_connections: int
     stats_window_seconds: int
@@ -51,7 +52,7 @@ def load_config(path: Optional[str] = None) -> Config:
         raw = yaml.safe_load(f)
     _check_keys(raw["twitch"], {"client_id", "client_secret"}, "twitch")
     _check_keys(raw["intervals"], {"discovery_seconds", "poller_seconds", "collaboration_seconds"}, "intervals")
-    _check_keys(raw["chat"], {"viewer_threshold", "max_connections", "stats_window_seconds"}, "chat")
+    _check_keys(raw["chat"], {"enabled", "viewer_threshold", "max_connections", "stats_window_seconds"}, "chat")
     for c in raw["target_categories"]:
         _check_keys(c, {"id", "name"}, "target_categories")
     return Config(

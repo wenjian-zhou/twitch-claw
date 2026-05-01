@@ -15,6 +15,7 @@ intervals:
   poller_seconds: 120
   collaboration_seconds: 600
 chat:
+  enabled: true
   viewer_threshold: 200
   max_connections: 50
   stats_window_seconds: 120
@@ -34,6 +35,7 @@ def test_load_config_parses_all_fields():
         assert cfg.intervals.discovery_seconds == 300
         assert cfg.intervals.poller_seconds == 120
         assert cfg.intervals.collaboration_seconds == 600
+        assert cfg.chat.enabled is True
         assert cfg.chat.viewer_threshold == 200
         assert cfg.chat.max_connections == 50
         assert cfg.chat.stats_window_seconds == 120
@@ -54,6 +56,7 @@ intervals:
   poller_seconds: 120
   collaboration_seconds: 600
 chat:
+  enabled: true
   viewer_threshold: 200
   max_connections: 50
   stats_window_seconds: 120
@@ -66,4 +69,3 @@ chat:
             load_config(path)
     finally:
         os.unlink(path)
-

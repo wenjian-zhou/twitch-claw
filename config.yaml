@@ -14,6 +14,7 @@ intervals:
   collaboration_seconds: 600
 
 chat:
+  enabled: false
   viewer_threshold: 200
   max_connections: 50
   stats_window_seconds: 120
