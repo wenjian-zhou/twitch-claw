@@ -15,6 +15,14 @@ class TokenManager:
         self._client = httpx.AsyncClient()
         self._lock = asyncio.Lock()
 
+    @property
+    def client_id(self) -> str:
+        return self._client_id
+
+    def force_refresh(self):
+        self._token = None
+        self._expires_at = 0.0
+
     async def get_token(self) -> str:
         if self._token is not None and time.time() < self._expires_at - 60:
             return self._token

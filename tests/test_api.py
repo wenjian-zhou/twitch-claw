@@ -1,3 +1,4 @@
+import httpx
 import pytest
 from unittest.mock import patch, AsyncMock
 from src.api import TwitchAPI
@@ -6,8 +7,15 @@ from src.api import TwitchAPI
 class FakeAuth:
     _client_id = "fake_client_id"
 
+    @property
+    def client_id(self):
+        return "fake_client_id"
+
     async def get_token(self):
         return "fake_token"
+
+    def force_refresh(self):
+        pass
 
 
 class FakeResponse:
@@ -20,7 +28,7 @@ class FakeResponse:
 
     def raise_for_status(self):
         if self.status_code >= 400:
-            raise Exception("HTTP error")
+            raise httpx.HTTPStatusError("HTTP error", request=None, response=self)
 
 
 @pytest.mark.asyncio
